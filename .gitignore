@@ -1,0 +1,59 @@
+# Ambiente virtual
+.venv/
+venv/
+env/
+ENV/
+
+# Variáveis de ambiente e segredos (nunca versionar — manter apenas .env.example)
+.env
+.env.*
+!.env.example
+
+# Dados brutos da PRF (nunca versionar — manter apenas .gitkeep)
+data/raw/*
+!data/raw/.gitkeep
+
+# Dados processados pesados (reproduzíveis via pipeline em src/)
+data/processed/*.parquet
+data/processed/*.csv
+
+# Modelos treinados e artefatos pesados (hospedar no Hugging Face Hub, nunca no Git)
+models/*
+!models/.gitkeep
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.onnx
+*.xgb
+*.lgb
+
+# Compactados e bancos locais temporários
+*.zip
+*.duckdb
+*.duckdb.wal
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
