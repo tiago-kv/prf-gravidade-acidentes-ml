@@ -1,1 +1,31 @@
-# Dependências serão fixadas na Etapa 2 após instalação no .venv (Python 3.11).
+# Ingestão HTTP e certificados nativos do sistema operacional
+requests==2.34.2
+truststore==0.10.5
+
+# Dados colunares, SQL analítico e manipulação tabular
+pyarrow==26.0.1
+duckdb==2.0.1
+pandas==3.1.2
+numpy==2.4.6
+
+# Machine Learning, desbalanceamento e explicabilidade
+scikit-learn==1.9.1
+imbalanced-learn==0.14.2
+xgboost==3.2.0
+lightgbm==4.7.0
+shap==0.51.0
+joblib==1.6.0
+
+# Mapeamento geoespacial e visualização
+folium==1.0.0
+plotly==7.2.0
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# MLOps / Hospedagem de modelos
+huggingface-hub==2.6.0
+
+# Notebooks interativos e testes automatizados (CI)
+ipykernel==7.4.0
+jupyter==1.1.1
+pytest==9.2.0
