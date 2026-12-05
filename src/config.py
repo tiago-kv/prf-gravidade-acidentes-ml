@@ -80,8 +80,8 @@ UF_TO_REGIAO: dict[str, str] = {
 
 NUMERIC_FEATURES: list[str] = [
     "km",
-    "latitude",
-    "longitude",
+    "latitude_limpa",
+    "longitude_limpa",
     "veiculos",
     "hora_sin",
     "hora_cos",
@@ -89,18 +89,22 @@ NUMERIC_FEATURES: list[str] = [
     "mes_cos",
     "fim_de_semana",
     "periodo_noturno",
+    "tem_curva",
+    "tem_declive",
+    "tem_intersecao",
+    "tem_ponte_viaduto",
+    "n_tracados",
 ]
 
 CATEGORICAL_FEATURES: list[str] = [
     "uf",
     "regiao",
-    "br_top",
+    "br_str",
     "dia_semana",
     "fase_dia",
     "sentido_via",
     "condicao_metereologica",
     "tipo_pista",
-    "tracado_via",
     "uso_solo",
     "tipo_acidente",
 ]
