@@ -10,21 +10,21 @@ Projeto de Ciência de Dados e Machine Learning voltado para **Logística, Segur
 1. Mapear **rodovias e trechos críticos de 10 km** (SQL analítico via **DuckDB** + mapa interativo **Folium**);
 2. Prever a **probabilidade calibrada de um acidente ser grave/fatal** (`mortos > 0 OR feridos_graves > 0`, `28,27%` da base) sem *data leakage*, com **validação temporal (*out-of-time* em 2025)**, comparação entre **Baseline Linear, XGBoost, LightGBM e Resampling (`ImbPipeline`)**, **Calibração Isotônica** e explicabilidade **SHAP global e local**.
 
-> **Documentação Técnica & Entrevistas:** consulte [`PLANO_EXECUCAO.md`](PLANO_EXECUCAO.md), [`DECISOES.md`](DECISOES.md) e [`RELATORIO_ENTREGA.md`](RELATORIO_ENTREGA.md).
+Detalhes de cada escolha (target, split temporal, calibração) estão em [`DECISOES.md`](DECISOES.md).
 
 ---
 
-## Resumo Executivo & Impacto de Negócio
+## Síntese dos Resultados
 
 | Dimensão | Evidência Quantitativa (PRF 2023–2025) | Aplicação em Logística, Seguros e Operação Viária |
 |---|---|---|
-| **Q1 — Onde e quando o risco é crítico?** | **Top 10 BRs somam `56,2%`** de todos os acidentes graves (`BR-101` + `BR-116` = `29,2%`). **`BR-316`** atinge **`46,1%`** de gravidade e **`BR-230`** **`37,1%`**. O trecho #1 do país (`BR-101 \| SC \| km 200–209`) registrou `307` graves e `36` óbitos. Madrugadas e fins de semana elevam a severidade acima de **`35%`**. | Permite concentrar fiscalização, alertas de roteirização e tarifação de seguro de carga/auto nos trechos e janelas horárias de maior sinistralidade severa. |
-| **Q2 — Quais fatores mais elevam a gravidade (SHAP)?** | **Colisão frontal (`63,4%` graves, SHAP `0,195`)**, **Latitude Norte/Nordeste (`0,190`)**, **Atropelamento de Pedestre (`68,1%` graves, SHAP `0,167`)**, **Nº de veículos (`0,143`)**, **Pista simples (`0,092`)**, **Horário noturno (`0,081`)** e **Área rural (`0,046`)**. Já **Incêndio** derruba o risco (`SHAP -3,5`). | Explicabilidade auditável para precificação regulada em seguradoras e triagem de gravidade em centrais de despacho/resgate. |
-| **Q3 — Desempenho Out-of-Time (2025, N = 72.529)** | **`XGBoost (scale_pos_weight)`** venceu na validação (`PR-AUC Val = 0,5281`; **OOT 2025: `PR-AUC = 0,5157` [+82,6% sobre aleatório], `ROC-AUC = 0,7118`, `F1 = 0,5090`**), seguido de perto por `LightGBM (class_weight)` (`PR-AUC = 0,5162`), ambos superando Baseline (`0,5015`) e Undersampling (`0,5094`). | A **Calibração Isotônica** derrubou o erro de calibração (**ECE**) de `0,1782` para **`0,0066` (-96,3%)**. Ajustar o limiar de `0,260` → `0,230` eleva o Recall de `65,7%` para **`75,4%` (`+1.974` acidentes graves detectados, `-28,1%` em falsos negativos)**. |
+| **Corredores críticos** | **Top 10 BRs somam `56,2%`** de todos os acidentes graves (`BR-101` + `BR-116` = `29,2%`). **`BR-316`** atinge **`46,1%`** de gravidade e **`BR-230`** **`37,1%`**. O trecho #1 do país (`BR-101 / SC / km 200–209`) registrou `307` graves e `36` óbitos. Madrugadas e fins de semana elevam a severidade acima de **`35%`**. | Permite concentrar fiscalização, alertas de roteirização e tarifação de seguro de carga/auto nos trechos e janelas horárias de maior sinistralidade severa. |
+| **Fatores de severidade (SHAP)** | **Colisão frontal (`63,4%` graves, SHAP `0,195`)**, **Latitude Norte/Nordeste (`0,190`)**, **Atropelamento de Pedestre (`68,1%` graves, SHAP `0,167`)**, **Nº de veículos (`0,143`)**, **Pista simples (`0,092`)**, **Horário noturno (`0,081`)** e **Área rural (`0,046`)**. Já **Incêndio** derruba o risco (`SHAP -3,5`). | Explicabilidade auditável para precificação regulada em seguradoras e triagem de gravidade em centrais de despacho/resgate. |
+| **Validação out-of-time (2025, N = 72.529)** | **`XGBoost (scale_pos_weight)`** venceu na validação (`PR-AUC Val = 0,5281`; **OOT 2025: `PR-AUC = 0,5157` [+82,6% sobre aleatório], `ROC-AUC = 0,7118`, `F1 = 0,5090`**), seguido de perto por `LightGBM (class_weight)` (`PR-AUC = 0,5162`), ambos superando Baseline (`0,5015`) e Undersampling (`0,5094`). | A **Calibração Isotônica** derrubou o erro de calibração (**ECE**) de `0,1782` para **`0,0066` (-96,3%)**. Ajustar o limiar de `0,260` → `0,230` eleva o Recall de `65,7%` para **`75,4%` (`+1.974` acidentes graves detectados, `-28,1%` em falsos negativos)**. |
 
 ---
 
-## Principais Resultados Visuais
+## Gráficos e Modelagem
 
 ### 1. Sazonalidade, Estabilidade Temporal e Janela Crítica de Horários
 ![Sazonalidade mensal e heatmap dia da semana x hora](reports/figures/01_eda_sazonalidade_desbalanceamento.png)
@@ -33,7 +33,7 @@ Projeto de Ciência de Dados e Machine Learning voltado para **Logística, Segur
 ![Pareto BRs e Top 12 trechos críticos](reports/figures/02_eda_pareto_brs_pontos_criticos.png)
 
 ### 3. Mapa Nacional de Corredores Críticos e Severidade por Tipo de Acidente
-> **Mapa interativo (zoom + popups + HeatMap):** abra localmente [`reports/mapa_pontos_criticos_prf.html`](reports/mapa_pontos_criticos_prf.html).
+> **Mapa interativo (zoom, popups e HeatMap):** o arquivo [`reports/mapa_pontos_criticos_prf.html`](reports/mapa_pontos_criticos_prf.html) é um HTML Folium autônomo. O GitHub mostra apenas o código-fonte; para navegar no mapa, clone o repositório (ou baixe o arquivo pelo botão *Download raw file*) e abra-o no navegador.
 
 ![Mapa geoespacial nacional e severidade por tipo de acidente](reports/figures/03_eda_mapa_geoespacial_gravidade.png)
 
@@ -78,7 +78,7 @@ prf-gravidade-acidentes-ml/
 │   ├── 01_eda.ipynb                      # Auditoria, Pareto BRs, EDA e mapa Folium
 │   └── 02_model.ipynb                    # Modelos, calibração, matriz de confusão e SHAP
 ├── reports/
-│   ├── figures/                          # 7 figuras executivas em 300 DPI
+│   ├── figures/                          # Gráficos de EDA, modelagem e SHAP
 │   ├── mapa_pontos_criticos_prf.html     # Mapa interativo Folium (Top 100 trechos)
 │   └── model_metrics.json                # Métricas consolidadas do experimento OOT 2025
 ├── src/
@@ -89,15 +89,15 @@ prf-gravidade-acidentes-ml/
 │   └── hf_hub.py                         # Upload/download seguro no Hugging Face Hub
 ├── tests/test_pipeline.py                # Suíte pytest sintética (portabilidade, leakage, ML)
 ├── .env.example                          # Modelo seguro de variáveis HF_TOKEN / HF_REPO_ID
-├── DECISOES.md                           # Registro técnico de decisões para entrevistas
-├── PLANO_EXECUCAO.md                     # Escopo, perguntas de negócio e critérios de aceite
-├── RELATORIO_ENTREGA.md                  # Relatório consolidado de entrega e QA
+├── DECISOES.md                           # Decisões técnicas e justificativas
+├── LICENSE
+├── pytest.ini
 └── requirements.txt                      # Dependências diretas fixadas (Python 3.11)
 ```
 
 ---
 
-## Como Reproduzir em Qualquer Computador
+## Instalação e Uso
 
 ### 1. Clonar e configurar o ambiente `.venv` (Python 3.11)
 ```powershell
@@ -111,7 +111,7 @@ pip install --use-feature=truststore -r requirements.txt
 
 ### 2. Rodar testes automatizados (sem precisar baixar dados)
 ```bash
-pytest -v
+python -m pytest -v
 ```
 
 ### 3. Executar o pipeline ponta a ponta (Coleta PRF → Features → Treino/Calibração)

@@ -1,6 +1,6 @@
-# Registro de Decisões Técnicas — Previsão de Gravidade de Acidentes PRF (ML + Geo)
+# Decisões Técnicas — Gravidade de Acidentes PRF
 
-Este documento registra o **porquê** das decisões de arquitetura, engenharia de dados, prevenção de *data leakage*, modelagem e MLOps leve deste projeto para defesa em entrevistas técnicas.
+Notas sobre arquitetura, engenharia de dados, prevenção de *data leakage*, modelagem e publicação do modelo.
 
 ---
 
